@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CoCo Demo — Alpine Peaks Resort</title>
+  <style>
+    :root {
+      --snow-white: #f8fafc;
+      --ice-blue: #e3f2fd;
+      --sky-blue: #1E88E5;
+      --deep-blue: #0d47a1;
+      --slate: #334155;
+      --muted: #64748b;
+      --accent: #00bcd4;
+      --warning: #ff9800;
+      --success: #4caf50;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--snow-white);
+      color: var(--slate);
+      line-height: 1.6;
+      padding: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, var(--deep-blue), var(--sky-blue));
+      border-radius: 16px;
+      color: white;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    header .subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.2);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .meta-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+
+    .meta-card .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .meta-card .value {
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    section {
+      margin-bottom: 2.5rem;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      color: var(--deep-blue);
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--ice-blue);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: var(--sky-blue);
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    .segment {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .segment::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .segment-snowsight::before { background: var(--sky-blue); }
+    .segment-cli::before { background: var(--slate); }
+    .segment-desktop::before { background: var(--accent); }
+    .segment-cowork::before { background: var(--success); }
+
+    .segment-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .segment-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .segment-snowsight .segment-number { background: var(--sky-blue); }
+    .segment-cli .segment-number { background: var(--slate); }
+    .segment-desktop .segment-number { background: var(--accent); }
+    .segment-cowork .segment-number { background: var(--success); }
+
+    .segment-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--slate);
+    }
+
+    .segment-time {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-left: auto;
+      background: var(--ice-blue);
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+    }
+
+    .segment-goal {
+      font-style: italic;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      padding-left: 1rem;
+      border-left: 3px solid var(--ice-blue);
+    }
+
+    .step {
+      margin-bottom: 1.2rem;
+      padding-left: 1rem;
+    }
+
+    .step-num {
+      font-weight: 700;
+      color: var(--sky-blue);
+    }
+
+    .prompt {
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      margin: 0.5rem 0;
+      white-space: pre-wrap;
+    }
+
+    .talk-track {
+      background: var(--ice-blue);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin: 0.4rem 0;
+      color: var(--deep-blue);
+    }
+
+    .talk-track::before {
+      content: '💬 ';
+    }
+
+    .expected {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0.3rem 0;
+      padding-left: 1rem;
+    }
+
+    .expected::before {
+      content: '→ ';
+      color: var(--success);
+    }
+
+    .transition {
+      background: linear-gradient(90deg, var(--ice-blue), transparent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-weight: 500;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .checklist {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    .checklist th {
+      background: var(--deep-blue);
+      color: white;
+      padding: 0.6rem 1rem;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .checklist td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist tr:nth-child(even) { background: var(--ice-blue); }
+
+    .checklist code {
+      background: #f1f5f9;
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+      font-size: 0.8rem;
+    }
+
+    .recovery-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+
+    .recovery-table th {
+      background: var(--warning);
+      color: white;
+      padding: 0.6rem 1rem;
+      text-align: left;
+    }
+
+    .recovery-table td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .recovery-table tr:nth-child(even) { background: #fff8e1; }
+
+    .key-messages {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .message-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      border-left: 4px solid var(--sky-blue);
+    }
+
+    .message-card .theme {
+      font-weight: 700;
+      color: var(--deep-blue);
+      margin-bottom: 0.3rem;
+      font-size: 0.9rem;
+    }
+
+    .message-card .quote {
+      font-style: italic;
+      color: var(--slate);
+      font-size: 0.9rem;
+    }
+
+    .closing {
+      background: linear-gradient(135deg, var(--deep-blue), var(--sky-blue));
+      color: white;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      margin: 2rem 0;
+    }
+
+    .closing blockquote {
+      font-size: 1.1rem;
+      font-style: italic;
+      max-width: 700px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .cleanup-box {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .cleanup-box code {
+      display: block;
+      background: #1e293b;
+      color: #e2e8f0;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      margin: 0.5rem 0;
+      font-size: 0.85rem;
+    }
+
+    @media print {
+      body { padding: 1rem; }
+      .segment { break-inside: avoid; }
+      header { background: var(--deep-blue) !important; -webkit-print-color-adjust: exact; }
+    }
+
+    .dedication {
+      text-align: center;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      background: white;
+      border: 3px solid #d32f2f;
+      border-radius: 16px;
+    }
+
+    .dedication-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .dedication-photo {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #d32f2f;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
+    }
+
+    .dedication-text {
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #d32f2f;
+      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dedication">
+  <div class="dedication-content">
+    <img src="ED4J36UUX-U06D8QRSXMZ-901279a316e6-512.png" alt="Jeremy Demlow" class="dedication-photo">
+    <div class="dedication-text">Prepared Especially for Jeremy Demlow,<br>rockstar Snowflake SE.</div>
+  </div>
+</div>
+
+<header>
+  <h1>CoCo Demo — Alpine Peaks Resort</h1>
+  <div class="subtitle">Cortex Code across four surfaces in 20 minutes</div>
+  <div class="badge">Discovery &rarr; Building &rarr; Deploying &rarr; Business Handoff</div>
+</header>
+
+<div class="meta-grid">
+  <div class="meta-card">
+    <div class="label">Database</div>
+    <div class="value">SKI_RESORT</div>
+  </div>
+  <div class="meta-card">
+    <div class="label">Account</div>
+    <div class="value">SFSENORTHAMERICA-BADAMS_AWS</div>
+  </div>
+  <div class="meta-card">
+    <div class="label">Warehouse</div>
+    <div class="value">ADHOC_WH</div>
+  </div>
+  <div class="meta-card">
+    <div class="label">Role</div>
+    <div class="value">DATA_ENGINEER</div>
+  </div>
+</div>
+
+<section>
+  <h2>Pre-Demo Checklist (10 min before)</h2>
+  <table class="checklist">
+    <tr><th>Step</th><th>Script</th><th>Verify</th></tr>
+    <tr><td>1</td><td><code>01_pre_setup_semantic_view.sql</code></td><td>SHOW SEMANTIC VIEWS shows <code>SEM_COWORK_RESORT</code></td></tr>
+    <tr><td>2</td><td><code>02_pre_setup_cowork_agent.sql</code></td><td>SHOW AGENTS shows <code>SKI_RESORT_COWORK_AGENT</code></td></tr>
+    <tr><td>3</td><td><code>03_pre_inject_pipeline_failure.sql</code></td><td>Query returns 8 NULL customer_id rows</td></tr>
+    <tr><td>4</td><td><code>05_deploy_streamlit.sql</code> (optional)</td><td>Streamlit visible in Snowsight</td></tr>
+    <tr><td>5</td><td>Open all four surfaces</td><td>Snowsight, CoCo Desktop, Terminal, CoWork</td></tr>
+  </table>
+  <div class="talk-track">The semantic view and agent are each a single DDL statement — I created them in about 30 seconds. I set them up ahead of time so we can focus on the interactive experience, but let me show you how simple the DDL is.</div>
+</section>
+
+<!-- SEGMENT 1 -->
+<div class="segment segment-snowsight">
+  <div class="segment-header">
+    <div class="segment-number">1</div>
+    <div class="segment-title">CoCo in Snowsight — Discovery + Data Quality Issue</div>
+    <div class="segment-time">4 min</div>
+  </div>
+  <div class="segment-goal">Show CoCo embedded in Snowsight discovering a real problem.</div>
+
+  <div class="step">
+    <p><span class="step-num">1.</span> Open Snowsight &rarr; CoCo pane (right sidebar)</p>
+    <div class="talk-track">CoCo lives right inside Snowsight. Same login, same role, same governance. No separate tool to manage.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">2.</span> Prompt:</p>
+    <div class="prompt">What tables are in SKI_RESORT.RAW? Give me a quick overview of the data — I'm especially interested in ticket sales and food & beverage during peak season (November through March).</div>
+    <div class="talk-track">I just landed in this database. Instead of clicking through the object browser, I ask CoCo to give me the lay of the land — and I'm scoping to peak season right away.</div>
+    <div class="expected">CoCo lists the 27 tables — lift scans, ticket sales, food & beverage, customers, weather, etc. — and highlights the revenue-related ones.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">3.</span> Prompt:</p>
+    <div class="prompt">Are there any data quality issues in LIFT_SCANS? Check for NULL values in key columns like CUSTOMER_ID.</div>
+    <div class="talk-track">Now I want to know if anything needs my attention. CoCo queries the table directly.</div>
+    <div class="expected">CoCo finds 8 rows with NULL CUSTOMER_ID and reports them.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">4.</span> Prompt:</p>
+    <div class="prompt">When were those bad rows inserted? Show me their details.</div>
+    <div class="talk-track">CoCo digs into the data to understand scope — when did this happen, which lifts are affected?</div>
+    <div class="expected">Shows the 8 rows with SCAN_DQ_FAIL_* IDs, timestamps, and affected lift IDs.</div>
+  </div>
+
+  <div class="transition">TRANSITION: "So we found a data quality issue — corrupted RFID scans with no customer attached. Let me switch to the terminal and fix it with CoCo CLI."</div>
+</div>
+
+<!-- SEGMENT 2 -->
+<div class="segment segment-cli">
+  <div class="segment-header">
+    <div class="segment-number">2</div>
+    <div class="segment-title">CoCo CLI — Build a Pipeline Fix</div>
+    <div class="segment-time">6 min</div>
+  </div>
+  <div class="segment-goal">Show CoCo as a builder — writing quarantine logic and dynamic tables live.</div>
+
+  <div class="step">
+    <p><span class="step-num">1.</span> Switch to terminal (CoCo CLI already running)</p>
+    <div class="talk-track">Same AI brain, power-user interface. I live in the terminal — and CoCo does too.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">2.</span> Prompt:</p>
+    <div class="prompt">How many rows in SKI_RESORT.RAW.LIFT_SCANS have a NULL CUSTOMER_ID?</div>
+    <div class="talk-track">Let me confirm the scope of the issue before I fix it.</div>
+    <div class="expected">Returns count of 8 rows.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">3.</span> Prompt:</p>
+    <div class="prompt">Write me a SQL script that: 1) creates a DATA_QUARANTINE table in SKI_RESORT.RAW if it doesn't exist, 2) quarantines the bad rows using OBJECT_CONSTRUCT to capture full row context, 3) deletes them from LIFT_SCANS. Make the quarantine table have columns: quarantine_id, source_table, quarantined_at, reason, row_data (VARIANT).</div>
+    <div class="talk-track">Watch this — I'm telling CoCo to write production code. It creates a quarantine table, moves the bad data there for audit, and cleans the source. All in one script.</div>
+    <div class="expected">CoCo generates a BEGIN...END block with CREATE TABLE IF NOT EXISTS, INSERT INTO DATA_QUARANTINE, DELETE FROM LIFT_SCANS WHERE CUSTOMER_ID IS NULL.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">4.</span> Execute the generated SQL</p>
+    <div class="talk-track">Let's run it. The bad rows get quarantined — auditable, traceable — source is clean.</div>
+    <div class="expected">NULL rows go to zero, quarantine has 8 rows.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">5.</span> Prompt:</p>
+    <div class="prompt">Now create a Dynamic Table called SKI_RESORT.RAW.DT_DATA_QUALITY_MONITOR that checks ALL tables in SKI_RESORT.RAW for NULL values in their ID columns (anything ending in _ID). It should show the table name, column name, null count, total rows, and null percentage. Refresh every hour.</div>
+    <div class="talk-track">Now I want to make sure this never happens again. I'm asking CoCo to build a reusable data quality monitor as a Dynamic Table — it auto-refreshes, zero maintenance.</div>
+    <div class="expected">CoCo generates a CREATE DYNAMIC TABLE with UNION ALL across raw tables, NULL percentage calculations.</div>
+  </div>
+
+  <div class="transition">TRANSITION: "We went from 'something is broken' to 'fixed and monitored' in under 5 minutes. Now let me show you CoCo building something visual — a Streamlit app."</div>
+</div>
+
+<!-- SEGMENT 3 -->
+<div class="segment segment-desktop">
+  <div class="segment-header">
+    <div class="segment-number">3</div>
+    <div class="segment-title">CoCo Desktop — Build a Streamlit App</div>
+    <div class="segment-time">6 min</div>
+  </div>
+  <div class="segment-goal">Show CoCo generating a complete, deployable Streamlit in Snowflake app.</div>
+
+  <div class="step">
+    <p><span class="step-num">1.</span> Switch to CoCo Desktop</p>
+    <div class="talk-track">CoCo Desktop connects to your Snowflake account AND your local filesystem. Perfect for building apps, notebooks, and anything that needs code files.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">2.</span> Prompt:</p>
+    <div class="prompt">Build me a Streamlit in Snowflake app for a peak season operations dashboard.
+Pull data from SKI_RESORT.MARTS — combine DT_LIFT_UTILIZATION, FACT_TICKET_SALES, and FACT_FOOD_BEVERAGE. Filter to peak season months (November through March) only. Include:
+- Metric cards at the top: total ticket revenue, total F&amp;B revenue, average lift utilization, lifts exceeding capacity
+- A horizontal bar chart showing peak utilization percentage by lift name
+- A line chart showing daily ticket + F&amp;B revenue over the peak season
+- A table of lifts with utilization over 95%, flagged as capacity exceeded
+Use a ski-themed blue (#1E88E5) for chart colors.</div>
+    <div class="talk-track">I'm asking CoCo to build a complete Streamlit app that ties together operations AND revenue. Lifts, tickets, and food — all in one dashboard, scoped to peak season. Watch what comes back.</div>
+    <div class="expected">CoCo generates a full Python file (~120 lines) with Snowpark queries across multiple tables, st.metric, st.bar_chart, st.line_chart, proper formatting.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">3.</span> Review the generated code</p>
+    <div class="talk-track">Look at this — Snowpark session, metric cards, charts, conditional formatting. All correct on the first try because CoCo knows the schema.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">4.</span> Deploy it (if time permits, otherwise show pre-deployed backup)</p>
+    <div class="talk-track">I deployed this exact output yesterday — here it is running live in Snowflake. Same code CoCo just generated.</div>
+  </div>
+
+  <div class="transition">TRANSITION: "So engineers use CoCo to build pipelines and apps. But what about business users who don't write code? That's where CoWork comes in."</div>
+</div>
+
+<!-- SEGMENT 4 -->
+<div class="segment segment-cowork">
+  <div class="segment-header">
+    <div class="segment-number">4</div>
+    <div class="segment-title">Snowflake CoWork — Business User Handoff</div>
+    <div class="segment-time">4 min</div>
+  </div>
+  <div class="segment-goal">Show the non-technical experience — natural language &rarr; charts &rarr; insights.</div>
+
+  <div class="step">
+    <p><span class="step-num">1.</span> Open CoWork &rarr; Select "Alpine Peaks Resort"</p>
+    <div class="talk-track">This is what your business users see. No SQL, no schema knowledge, no code. They just ask questions about the business.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">2.</span> Prompt:</p>
+    <div class="prompt">What is our total ticket and food &amp; beverage revenue during peak season (November through March) this year?</div>
+    <div class="talk-track">Watch — it generates a chart automatically. The agent chose a bar chart because it's a comparison question.</div>
+    <div class="expected">Auto-generated bar chart showing ticket revenue vs F&amp;B revenue for Nov-Mar.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">3.</span> Prompt:</p>
+    <div class="prompt">Which month during peak season had the highest combined revenue, and what was the weather like?</div>
+    <div class="talk-track">Follow-up questions maintain context. And notice it's pulling from BOTH the revenue tables and the weather data — multi-tool query, one answer.</div>
+    <div class="expected">Identifies the top revenue month and correlates with snow conditions and attendance.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">4.</span> Prompt:</p>
+    <div class="prompt">What does our safety policy say about maximum lift capacity during high winds?</div>
+    <div class="talk-track">This is where it gets powerful — the agent combines STRUCTURED data from our fact tables with UNSTRUCTURED policy documents via Cortex Search. One question, two data types, one answer.</div>
+    <div class="expected">Pulls relevant content from RESORT_DOCUMENTS about safety procedures.</div>
+  </div>
+
+  <div class="step">
+    <p><span class="step-num">5.</span> Point out citations</p>
+    <div class="talk-track">See these citations? Every answer traces back to the source query or document. Governed, auditable, same RBAC as Snowflake. Your security team will love this.</div>
+  </div>
+</div>
+
+<!-- CLOSING -->
+<div class="closing">
+  <blockquote>"In 20 minutes we went from discovering a data quality issue to fixing it, building a monitoring dashboard, deploying a Streamlit app, and handing insights to business users — all with the same AI across four surfaces. That's CoCo."</blockquote>
+</div>
+
+<!-- RECOVERY -->
+<section>
+  <h2>Recovery Options</h2>
+  <table class="recovery-table">
+    <tr><th>If this happens...</th><th>Do this...</th></tr>
+    <tr><td>Snowsight CoCo is slow</td><td>Skip prompt 2, go straight to "Are there DQ issues?"</td></tr>
+    <tr><td>CLI procedure generation is verbose</td><td>Say "Just show me the key SQL" and move on</td></tr>
+    <tr><td>Streamlit live gen takes &gt;90s</td><td>Switch to pre-deployed backup: "Here's what that prompt produced"</td></tr>
+    <tr><td>CoWork agent doesn't respond</td><td>Fall back to the existing <code>SKI_RESORT_AGENT</code> in SEMANTIC schema</td></tr>
+    <tr><td>Pipeline failure already resolved</td><td>Re-run <code>03_pre_inject_pipeline_failure.sql</code> in background</td></tr>
+    <tr><td>Semantic view creation fails</td><td>Show the existing <code>SEM_REVENUE</code> view and explain it</td></tr>
+  </table>
+</section>
+
+<!-- CLEANUP -->
+<section>
+  <h2>Demo Cleanup</h2>
+  <div class="cleanup-box">
+    <p><strong>After each demo</strong>, run <code>06_teardown_demo_only.sql</code> to remove live-demo artifacts while preserving pre-setup objects.</p>
+    <p>Then re-run <code>03_pre_inject_pipeline_failure.sql</code> before the next demo.</p>
+    <p style="margin-top:1rem;"><strong>To fully remove all demo objects</strong> (including pre-setup):</p>
+    <code>DROP SEMANTIC VIEW IF EXISTS SKI_RESORT.SEMANTIC.SEM_COWORK_RESORT;</code>
+    <code>DROP AGENT IF EXISTS SNOWFLAKE_INTELLIGENCE.AGENTS.SKI_RESORT_COWORK_AGENT;</code>
+  </div>
+</section>
+
+<!-- KEY MESSAGES -->
+<section>
+  <h2>Key Messages to Land</h2>
+  <div class="key-messages">
+    <div class="message-card">
+      <div class="theme">CoCo Builds</div>
+      <div class="quote">"It doesn't just answer questions — it writes procedures, dynamic tables, and apps."</div>
+    </div>
+    <div class="message-card">
+      <div class="theme">Four Surfaces, One Brain</div>
+      <div class="quote">"Terminal for engineers, Desktop for developers, Snowsight for analysts, CoWork for business users."</div>
+    </div>
+    <div class="message-card">
+      <div class="theme">Governance Built In</div>
+      <div class="quote">"Every interaction respects your roles, policies, and audit trail. Nothing leaves Snowflake."</div>
+    </div>
+    <div class="message-card">
+      <div class="theme">Pattern-Aware</div>
+      <div class="quote">"CoCo reads your existing code and follows your conventions. It's not starting from scratch."</div>
+    </div>
+    <div class="message-card">
+      <div class="theme">Zero Data Movement</div>
+      <div class="quote">"Compute, AI, and apps all run where the data lives. No ETL to a separate AI tool."</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

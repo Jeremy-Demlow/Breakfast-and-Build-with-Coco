@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv/
+venv/
+*.egg-info/
+
+# dbt — compiled output and local state
+dbt_ski_resort/target/
+dbt_ski_resort/logs/
+dbt_ski_resort/dbt_packages/
+dbt_ski_resort/profiles.yml
+dbt_ski_resort/.user.yml
+
+# Cortex Code local IDE state
+.snowflake/
+
+# Credentials and keys — never commit these
+*.key
+*.pem
+*.p8
+*.p12
+*.pfx
+connections.toml
