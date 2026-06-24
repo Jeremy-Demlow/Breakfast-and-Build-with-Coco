@@ -22,6 +22,14 @@ models:
         tests:
           - not_null
 
+  - name: stg_lift_scans_quarantine
+    description: Data quality quarantine - lift scan rows failing validation rules (null customer_id, scan_id, lift_id, or scan_timestamp)
+    columns:
+      - name: scan_id
+        description: Scan identifier (may be null for some failures)
+      - name: quarantine_reason
+        description: Why this row was quarantined
+
   - name: stg_pass_usage
     description: Cleaned daily customer visit tracking
     columns:
@@ -288,10 +296,10 @@ models:
         tests:
           - not_null
       - name: maintenance_type
-        description: Type of maintenance (inspection, repair, adjustment)
+        description: Type of maintenance (inspection, repair, adjustment, scheduled, unscheduled, replacement, emergency)
         tests:
           - accepted_values:
-              values: ['inspection', 'repair', 'adjustment', 'replacement', 'emergency']
+              values: ['inspection', 'repair', 'adjustment', 'replacement', 'emergency', 'scheduled', 'unscheduled']
       - name: category
         description: Maintenance category
       - name: total_cost

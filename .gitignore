@@ -29,3 +29,4 @@ dbt_ski_resort/.user.yml
 *.p12
 *.pfx
 connections.toml
+.cortex/

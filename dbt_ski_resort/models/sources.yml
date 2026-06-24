@@ -58,6 +58,10 @@ sources:
             description: Unique scan identifier
           - name: customer_id
             description: Customer who scanned
+            tests:
+              - not_null:
+                  config:
+                    severity: warn
           - name: lift_id
             description: Lift that was scanned
           - name: scan_timestamp
